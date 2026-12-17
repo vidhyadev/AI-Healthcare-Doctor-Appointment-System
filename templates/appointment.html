@@ -1,0 +1,245 @@
+{% extends "base.html" %}
+
+{% block title %}Book Doctor Appointment — CarePulse Hospital{% endblock %}
+
+{% block content %}
+<section class="page-header py-5">
+  <div class="container">
+    <span class="section-eyebrow">Online Scheduling</span>
+    <h1 class="fw-bold text-navy mb-2">Book a Doctor Appointment</h1>
+    <p class="text-muted mb-0">
+      Select your department, preferred specialist, date, and an open time slot. Duplicate bookings for the same doctor, date, and slot are automatically prevented.
+    </p>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    {% if booking_confirmation %}
+      <!-- Booking Confirmation Card -->
+      <div class="card border-0 rounded-4 shadow-soft p-4 p-md-5 mb-5 bg-white confirmation-card">
+        <div class="row align-items-center g-4">
+          <div class="col-md-8">
+            <div class="d-flex align-items-center gap-3 mb-3">
+              <div class="icon-circle bg-mint-soft text-navy">
+                <i class="bi bi-check2-circle fs-3"></i>
+              </div>
+              <div>
+                <span class="badge rounded-pill bg-mint-soft text-navy mb-1">Booking Confirmed &amp; Saved</span>
+                <h3 class="fw-bold text-navy mb-0">Your Appointment is Scheduled!</h3>
+              </div>
+            </div>
+            <p class="text-muted mb-3">
+              Thank you, <strong>{{ booking_confirmation.patient_name }}</strong>. Your appointment details have been saved in our hospital system.
+            </p>
+            <div class="row g-3 small">
+              <div class="col-sm-6">
+                <div class="bg-light-grey rounded-3 p-3">
+                  <span class="text-muted d-block">Unique Appointment ID</span>
+                  <strong class="text-medical fs-6">{{ booking_confirmation.appointment_uid }}</strong>
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="bg-light-grey rounded-3 p-3">
+                  <span class="text-muted d-block">Doctor &amp; Department</span>
+                  <strong class="text-navy">{{ booking_confirmation.doctor_name }} ({{ booking_confirmation.department }})</strong>
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="bg-light-grey rounded-3 p-3">
+                  <span class="text-muted d-block">Date &amp; Time Slot</span>
+                  <strong class="text-navy">{{ booking_confirmation.appointment_date }} at {{ booking_confirmation.time_slot }}</strong>
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="bg-light-grey rounded-3 p-3">
+                  <span class="text-muted d-block">Status &amp; Consultation Fee</span>
+                  <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill px-2">{{ booking_confirmation.status }}</span>
+                  <strong class="text-navy ms-2">${{ booking_confirmation.consultation_fee }}</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4 text-md-end">
+            {% if current_user %}
+              <a href="{{ url_for('dashboard') }}" class="btn btn-medical rounded-pill px-4 mb-2 w-100">
+                <i class="bi bi-speedometer2 me-2"></i>View in Dashboard
+              </a>
+            {% else %}
+              <a href="{{ url_for('register') }}" class="btn btn-medical rounded-pill px-4 mb-2 w-100">
+                <i class="bi bi-person-plus me-2"></i>Create Account to Track
+              </a>
+            {% endif %}
+            <a href="{{ url_for('doctors') }}" class="btn btn-outline-medical rounded-pill px-4 w-100">
+              Browse Doctors
+            </a>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+
+    <div class="row g-4 align-items-start">
+      <!-- Appointment Form -->
+      <div class="col-lg-8">
+        <div class="card border-0 rounded-4 shadow-soft p-4 p-md-5 bg-white">
+          <h4 class="fw-bold text-navy mb-4">
+            <i class="bi bi-calendar2-plus text-medical me-2"></i>Appointment Details
+          </h4>
+
+          <form action="{{ url_for('appointment') }}" method="POST" id="appointmentForm" class="needs-validation" novalidate>
+            <div class="row g-3">
+              <!-- Patient Details -->
+              <div class="col-md-6">
+                <label class="form-label fw-semibold small text-navy">Patient Full Name *</label>
+                <input type="text" name="patient_name" value="{{ form_data.patient_name }}"
+                       class="form-control form-control-medical" placeholder="e.g. Sarah Johnson" required minlength="2">
+                <div class="invalid-feedback">Please enter the patient's full name.</div>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label fw-semibold small text-navy">Age *</label>
+                <input type="number" name="age" value="{{ form_data.age }}" min="1" max="120"
+                       class="form-control form-control-medical" placeholder="Age" required>
+                <div class="invalid-feedback">Valid age required.</div>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label fw-semibold small text-navy">Gender *</label>
+                <select name="gender" class="form-select form-control-medical" required>
+                  <option value="">Select</option>
+                  <option value="Male" {% if form_data.gender == 'Male' %}selected{% endif %}>Male</option>
+                  <option value="Female" {% if form_data.gender == 'Female' %}selected{% endif %}>Female</option>
+                  <option value="Other" {% if form_data.gender == 'Other' %}selected{% endif %}>Other</option>
+                </select>
+                <div class="invalid-feedback">Please select gender.</div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-semibold small text-navy">Phone Number *</label>
+                <input type="tel" name="phone" value="{{ form_data.phone }}"
+                       class="form-control form-control-medical" placeholder="e.g. 555-019-2834" required>
+                <div class="invalid-feedback">Please enter a valid phone number.</div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold small text-navy">Email Address *</label>
+                <input type="email" name="email" value="{{ form_data.email }}"
+                       class="form-control form-control-medical" placeholder="patient@example.com" required>
+                <div class="invalid-feedback">Please enter a valid email address.</div>
+              </div>
+
+              <!-- Department & Doctor -->
+              <div class="col-md-6">
+                <label class="form-label fw-semibold small text-navy">Select Department *</label>
+                <select name="department" id="departmentSelect" class="form-select form-control-medical" required>
+                  <option value="">All Departments</option>
+                  {% for dept in departments %}
+                    <option value="{{ dept }}" {% if form_data.department|lower == dept|lower %}selected{% endif %}>{{ dept }}</option>
+                  {% endfor %}
+                </select>
+                <div class="invalid-feedback">Please select a medical department.</div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-semibold small text-navy">Select Doctor *</label>
+                <select name="doctor_id" id="doctorSelect" class="form-select form-control-medical" required>
+                  <option value="">Choose a Doctor</option>
+                  {% for doc in doctors %}
+                    <option value="{{ doc['id'] }}"
+                            data-department="{{ doc['department'] }}"
+                            data-fee="{{ doc['consultation_fee'] }}"
+                            data-days="{{ doc['available_days'] }}"
+                            data-qualification="{{ doc['qualification'] }}"
+                            {% if form_data.doctor_id|string == doc['id']|string %}selected{% endif %}>
+                      {{ doc['name'] }} ({{ doc['specialty'] }} — ${{ doc['consultation_fee'] }})
+                    </option>
+                  {% endfor %}
+                </select>
+                <div class="invalid-feedback">Please choose a doctor.</div>
+              </div>
+
+              <!-- Date & Time Slot -->
+              <div class="col-md-5">
+                <label class="form-label fw-semibold small text-navy">Appointment Date *</label>
+                <input type="date" name="appointment_date" id="appointmentDate"
+                       value="{{ form_data.appointment_date }}" min="{{ today_str }}"
+                       class="form-control form-control-medical" required>
+                <div class="invalid-feedback">Please choose today or a future date.</div>
+              </div>
+
+              <div class="col-md-7">
+                <label class="form-label fw-semibold small text-navy">
+                  Select Available Time Slot *
+                  <span id="slotLoadingText" class="text-medical small ms-2 d-none">Checking availability...</span>
+                </label>
+                <select name="time_slot" id="timeSlotSelect" class="form-select form-control-medical" required>
+                  <option value="">Choose a time slot</option>
+                  {% for slot in time_slots %}
+                    <option value="{{ slot }}" {% if form_data.time_slot == slot %}selected{% endif %}>{{ slot }}</option>
+                  {% endfor %}
+                </select>
+                <div class="form-text small text-muted" id="slotAvailabilityHint">
+                  Select a doctor and date to view booked vs available slots.
+                </div>
+                <div class="invalid-feedback">Please select an available time slot.</div>
+              </div>
+
+              <!-- Problem Description -->
+              <div class="col-12">
+                <label class="form-label fw-semibold small text-navy">Describe Health Problem *</label>
+                <textarea name="problem_description" rows="4" class="form-control form-control-medical"
+                          placeholder="Briefly describe your symptoms, duration, or reason for visit..."
+                          required minlength="5">{{ form_data.problem_description }}</textarea>
+                <div class="invalid-feedback">Please describe your health concern (min 5 characters).</div>
+              </div>
+
+              <div class="col-12 pt-2">
+                <button type="submit" class="btn btn-medical btn-lg rounded-pill px-5 shadow-sm">
+                  <i class="bi bi-calendar-check me-2"></i>Book Appointment
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Selected Doctor Preview & Slot Guide -->
+      <div class="col-lg-4">
+        <div class="card border-0 rounded-4 shadow-soft p-4 mb-4 bg-white" id="doctorSummaryCard">
+          <h6 class="fw-bold text-navy mb-3"><i class="bi bi-person-badge text-medical me-2"></i>Selected Doctor Summary</h6>
+          <div id="doctorSummaryEmpty" class="small text-muted">
+            Select a department and doctor to view qualification, consultation fee, and available clinic days.
+          </div>
+          <div id="doctorSummaryFilled" class="d-none small">
+            <h5 class="fw-bold text-navy mb-1" id="sumDocName"></h5>
+            <span class="badge bg-sky-soft text-medical rounded-pill px-3 py-1 mb-2" id="sumDocDept"></span>
+            <p class="text-muted mb-2" id="sumDocQual"></p>
+            <div class="bg-light-grey rounded-3 p-3">
+              <div class="d-flex justify-content-between mb-1">
+                <span class="text-muted">Consultation Fee:</span>
+                <strong class="text-navy" id="sumDocFee"></strong>
+              </div>
+              <div class="d-flex justify-content-between">
+                <span class="text-muted">Available Days:</span>
+                <strong class="text-navy" id="sumDocDays"></strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card border-0 rounded-4 p-4 section-soft-blue">
+          <h6 class="fw-bold text-navy mb-2"><i class="bi bi-shield-check text-medical me-2"></i>Booking Policy</h6>
+          <ul class="list-unstyled small text-muted mb-0">
+            <li class="mb-2"><i class="bi bi-dot text-medical fs-5 align-middle"></i>Instant unique Appointment ID generated upon confirmation.</li>
+            <li class="mb-2"><i class="bi bi-dot text-medical fs-5 align-middle"></i>Duplicate bookings for the same doctor, date, and slot are blocked automatically.</li>
+            <li><i class="bi bi-dot text-medical fs-5 align-middle"></i>Manage or cancel bookings anytime from your Patient Dashboard.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  window.CAREPULSE_DOCTORS = {{ doctors_json | tojson }};
+</script>
+{% endblock %}

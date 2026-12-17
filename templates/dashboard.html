@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Dashboard — CarePulse Hospital{% endblock %}
+
+{% block content %}
+<section class="page-header py-4">
+  <div class="container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+      <div>
+        <span class="section-eyebrow">Patient Portal</span>
+        <h2 class="fw-bold text-navy mb-1">Welcome, {{ user['full_name'] }}</h2>
+        <p class="small text-muted mb-0">
+          <i class="bi bi-envelope me-1"></i>{{ user['email'] }} &bull;
+          <i class="bi bi-telephone ms-2 me-1"></i>{{ user['phone'] }} &bull;
+          <span class="ms-2">{{ user['age'] }} yrs, {{ user['gender'] }}</span>
+        </p>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('predict') }}" class="btn btn-outline-medical rounded-pill px-4">
+          <i class="bi bi-cpu me-1"></i>New Symptom Check
+        </a>
+        <a href="{{ url_for('appointment') }}" class="btn btn-medical rounded-pill px-4">
+          <i class="bi bi-calendar-plus me-1"></i>Book Appointment
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <!-- Quick Stats -->
+    <div class="row g-3 mb-5">
+      <div class="col-6 col-lg-3">
+        <div class="card border-0 rounded-4 shadow-soft p-3 bg-white">
+          <small class="text-muted">Total Appointments</small>
+          <h3 class="fw-bold text-navy mb-0">{{ status_counts.total }}</h3>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="card border-0 rounded-4 shadow-soft p-3 bg-white">
+          <small class="text-muted">Confirmed</small>
+          <h3 class="fw-bold text-success mb-0">{{ status_counts.confirmed }}</h3>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="card border-0 rounded-4 shadow-soft p-3 bg-white">
+          <small class="text-muted">Pending</small>
+          <h3 class="fw-bold text-warning mb-0">{{ status_counts.pending }}</h3>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="card border-0 rounded-4 shadow-soft p-3 bg-white">
+          <small class="text-muted">AI Symptom Checks</small>
+          <h3 class="fw-bold text-medical mb-0">{{ predictions|length }}</h3>
+        </div>
+      </div>
+    </div>
+
+    <!-- Appointment History -->
+    <div class="card border-0 rounded-4 shadow-soft p-4 mb-5 bg-white">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold text-navy mb-0">
+          <i class="bi bi-calendar2-week text-medical me-2"></i>Appointment History
+        </h4>
+        <a href="{{ url_for('appointment') }}" class="small fw-semibold text-medical text-decoration-none">+ New Booking</a>
+      </div>
+
+      {% if appointments %}
+        <div class="table-responsive">
+          <table class="table align-middle table-hover mb-0">
+            <thead class="table-light">
+              <tr class="small text-navy">
+                <th>Appointment ID</th>
+                <th>Doctor &amp; Specialty</th>
+                <th>Date &amp; Slot</th>
+                <th>Health Problem</th>
+                <th>Status</th>
+                <th class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="small">
+              {% for appt in appointments %}
+                <tr>
+                  <td>
+                    <span class="fw-bold text-medical">{{ appt['appointment_uid'] }}</span>
+                  </td>
+                  <td>
+                    <div class="fw-bold text-navy">{{ appt['doctor_name'] }}</div>
+                    <span class="text-muted">{{ appt['doctor_specialty'] }} (${{ appt['consultation_fee'] }})</span>
+                  </td>
+                  <td>
+                    <div class="fw-semibold text-navy">{{ appt['appointment_date'] }}</div>
+                    <span class="text-muted">{{ appt['time_slot'] }}</span>
+                  </td>
+                  <td style="max-width: 240px;">
+                    <span class="text-muted">{{ appt['problem_description'] }}</span>
+                  </td>
+                  <td>
+                    {% if appt['status'] == 'Confirmed' %}
+                      <span class="badge rounded-pill bg-success-subtle text-success-emphasis px-3 py-1">Confirmed</span>
+                    {% elif appt['status'] == 'Pending' %}
+                      <span class="badge rounded-pill bg-warning-subtle text-warning-emphasis px-3 py-1">Pending</span>
+                    {% else %}
+                      <span class="badge rounded-pill bg-danger-subtle text-danger-emphasis px-3 py-1">Cancelled</span>
+                    {% endif %}
+                  </td>
+                  <td class="text-end">
+                    {% if appt['status'] == 'Pending' %}
+                      <form action="{{ url_for('update_appointment_status', appointment_uid=appt['appointment_uid']) }}" method="POST" class="d-inline">
+                        <input type="hidden" name="status" value="Confirmed">
+                        <button type="submit" class="btn btn-sm btn-soft-primary rounded-pill px-3 me-1">Confirm</button>
+                      </form>
+                    {% endif %}
+                    {% if appt['status'] != 'Cancelled' %}
+                      <form action="{{ url_for('update_appointment_status', appointment_uid=appt['appointment_uid']) }}" method="POST" class="d-inline"
+                            onsubmit="return confirm('Are you sure you want to cancel appointment {{ appt['appointment_uid'] }}?');">
+                        <input type="hidden" name="status" value="Cancelled">
+                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3">Cancel</button>
+                      </form>
+                    {% else %}
+                      <span class="text-muted fst-italic">Closed</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="text-center py-4">
+          <p class="text-muted mb-3">You have not booked any appointments yet.</p>
+          <a href="{{ url_for('appointment') }}" class="btn btn-medical rounded-pill px-4">Book Your First Appointment</a>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Disease Prediction History -->
+    <div class="card border-0 rounded-4 shadow-soft p-4 bg-white">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold text-navy mb-0">
+          <i class="bi bi-clipboard2-pulse text-medical me-2"></i>Disease Prediction History
+        </h4>
+        <a href="{{ url_for('predict') }}" class="small fw-semibold text-medical text-decoration-none">+ Run New Check</a>
+      </div>
+
+      {% if predictions %}
+        <div class="row g-3">
+          {% for pred in predictions %}
+            <div class="col-md-6">
+              <div class="border rounded-4 p-3 h-100 bg-light-grey">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                  <div>
+                    <h6 class="fw-bold text-navy mb-0">{{ pred['predicted_disease'] }}</h6>
+                    <small class="text-muted">{{ pred['created_at'] }}</small>
+                  </div>
+                  <span class="badge rounded-pill bg-sky-soft text-medical">{{ pred['match_score'] }}% Match</span>
+                </div>
+                <div class="d-flex flex-wrap gap-1 mb-2">
+                  {% for sym in pred['symptoms_list'] %}
+                    <span class="badge bg-white text-navy border rounded-pill">{{ sym }}</span>
+                  {% endfor %}
+                </div>
+                <p class="small text-muted mb-3">{{ pred['description'] }}</p>
+                <div class="d-flex justify-content-between align-items-center">
+                  <span class="small text-navy">Specialty: <strong>{{ pred['recommended_specialty'] }}</strong></span>
+                  <a href="{{ url_for('appointment', specialty=pred['recommended_specialty'], problem=pred['predicted_disease']) }}"
+                     class="btn btn-sm btn-medical rounded-pill px-3">
+                    Book Specialist
+                  </a>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="text-center py-4">
+          <p class="text-muted mb-3">No symptom predictions recorded under your account yet.</p>
+          <a href="{{ url_for('predict') }}" class="btn btn-outline-medical rounded-pill px-4">Try Disease Prediction</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,468 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section py-5">
+  <div class="container py-lg-4">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <span class="badge rounded-pill bg-mint-soft text-navy px-3 py-2 mb-3 fw-semibold">
+          <i class="bi bi-heart-pulse-fill text-medical me-1"></i> Trusted Digital Hospital Care
+        </span>
+        <h1 class="display-4 fw-extrabold text-navy mb-3 lh-sm">
+          Your Health, <span class="text-medical">Our Priority</span>
+        </h1>
+        <p class="lead text-muted mb-4">
+          Smart Healthcare with AI-Based Disease Prediction and Easy Doctor Appointments.
+        </p>
+        <div class="d-flex flex-wrap gap-3 mb-4">
+          <a href="{{ url_for('predict') }}" class="btn btn-medical btn-lg rounded-pill px-4 shadow-sm">
+            <i class="bi bi-cpu me-2"></i>Predict Disease
+          </a>
+          <a href="{{ url_for('appointment') }}" class="btn btn-outline-medical btn-lg rounded-pill px-4">
+            <i class="bi bi-calendar2-check me-2"></i>Book Appointment
+          </a>
+        </div>
+        <div class="d-flex flex-wrap gap-4 pt-2 small text-muted">
+          <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-check-circle-fill text-success fs-5"></i>
+            <span>Instant Slot Verification</span>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-check-circle-fill text-success fs-5"></i>
+            <span>Board-Certified Specialists</span>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-check-circle-fill text-success fs-5"></i>
+            <span>Digital Patient History</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="hero-image-wrapper position-relative">
+          <img src="{{ url_for('static', filename='images/hero-hospital.jpg') }}"
+               alt="CarePulse Hospital Medical Team"
+               class="img-fluid rounded-4 shadow-lg hero-img">
+          <div class="floating-badge card border-0 shadow-sm rounded-4 p-3">
+            <div class="d-flex align-items-center gap-3">
+              <div class="icon-circle bg-mint-soft text-navy">
+                <i class="bi bi-activity fs-4"></i>
+              </div>
+              <div>
+                <h6 class="mb-0 fw-bold text-navy">Smart Triage Ready</h6>
+                <small class="text-muted">Check symptoms in under 60 sec</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Statistics Section -->
+<section class="py-4 bg-white">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-6 col-lg-3">
+        <div class="stat-card card border-0 rounded-4 p-4 text-center h-100">
+          <div class="icon-circle bg-sky-soft text-medical mx-auto mb-3">
+            <i class="bi bi-person-badge fs-4"></i>
+          </div>
+          <h3 class="fw-extrabold text-navy mb-1">{{ stats.doctors }}+</h3>
+          <p class="text-muted small mb-0">Expert Specialist Doctors</p>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="stat-card card border-0 rounded-4 p-4 text-center h-100">
+          <div class="icon-circle bg-mint-soft text-navy mx-auto mb-3">
+            <i class="bi bi-people-fill fs-4"></i>
+          </div>
+          <h3 class="fw-extrabold text-navy mb-1">{{ "{:,}".format(stats.patients) }}+</h3>
+          <p class="text-muted small mb-0">Patients Cared For</p>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="stat-card card border-0 rounded-4 p-4 text-center h-100">
+          <div class="icon-circle bg-sky-soft text-medical mx-auto mb-3">
+            <i class="bi bi-clipboard2-pulse fs-4"></i>
+          </div>
+          <h3 class="fw-extrabold text-navy mb-1">{{ "{:,}".format(stats.predictions) }}+</h3>
+          <p class="text-muted small mb-0">AI Symptom Checks</p>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="stat-card card border-0 rounded-4 p-4 text-center h-100">
+          <div class="icon-circle bg-mint-soft text-navy mx-auto mb-3">
+            <i class="bi bi-hospital fs-4"></i>
+          </div>
+          <h3 class="fw-extrabold text-navy mb-1">{{ stats.services }}+</h3>
+          <p class="text-muted small mb-0">Specialized Medical Services</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- About Section -->
+<section id="about" class="py-5 section-light-grey">
+  <div class="container py-lg-3">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <img src="{{ url_for('static', filename='images/about-clinic.svg') }}"
+             alt="Modern Clinic Consultation"
+             class="img-fluid rounded-4 shadow-soft bg-white p-2">
+      </div>
+      <div class="col-lg-6">
+        <span class="section-eyebrow">About CarePulse Hospital</span>
+        <h2 class="fw-bold text-navy mb-3">Compassionate Care Meets Intelligent Healthcare</h2>
+        <p class="text-muted mb-4">
+          At CarePulse Hospital, we bridge the gap between early symptom awareness and timely specialist consultation.
+          Our patient-first digital platform lets you screen common symptoms with our educational AI-based prediction assistant
+          and book confirmed appointments without waiting in long queues.
+        </p>
+        <div class="row g-3 mb-4">
+          <div class="col-sm-6">
+            <div class="d-flex align-items-start gap-2">
+              <i class="bi bi-patch-check-fill text-medical fs-5 mt-1"></i>
+              <div>
+                <h6 class="fw-bold text-navy mb-1">Guided Symptom Triage</h6>
+                <small class="text-muted">Matches symptoms to relevant medical departments.</small>
+              </div>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="d-flex align-items-start gap-2">
+              <i class="bi bi-calendar2-week-fill text-medical fs-5 mt-1"></i>
+              <div>
+                <h6 class="fw-bold text-navy mb-1">Zero Double-Bookings</h6>
+                <small class="text-muted">Real-time slot verification protects your appointment.</small>
+              </div>
+            </div>
+          </div>
+        </div>
+        <a href="{{ url_for('doctors') }}" class="btn btn-medical rounded-pill px-4">
+          Meet Our Medical Team <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Healthcare Services Section -->
+<section id="services" class="py-5 bg-white">
+  <div class="container py-lg-3">
+    <div class="text-center max-w-650 mx-auto mb-5">
+      <span class="section-eyebrow">Our Clinical Services</span>
+      <h2 class="fw-bold text-navy">Comprehensive Hospital Departments</h2>
+      <p class="text-muted">From preventive checkups and intelligent symptom screening to specialized consultations.</p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-4">
+        <div class="service-card card border-0 rounded-4 p-4 h-100">
+          <div class="icon-circle bg-sky-soft text-medical mb-3">
+            <i class="bi bi-cpu-fill fs-4"></i>
+          </div>
+          <h5 class="fw-bold text-navy">AI Symptom Screening</h5>
+          <p class="text-muted small mb-3">Interactive symptom checker offering educational insights, precautions, and specialty guidance.</p>
+          <a href="{{ url_for('predict') }}" class="text-medical fw-semibold small text-decoration-none">Try Predictor <i class="bi bi-arrow-right"></i></a>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4">
+        <div class="service-card card border-0 rounded-4 p-4 h-100">
+          <div class="icon-circle bg-mint-soft text-navy mb-3">
+            <i class="bi bi-heart-pulse-fill fs-4"></i>
+          </div>
+          <h5 class="fw-bold text-navy">Cardiology Care</h5>
+          <p class="text-muted small mb-3">Preventive heart screening, hypertension care, ECG evaluation, and cardiac risk management.</p>
+          <a href="{{ url_for('doctors', specialty='Cardiology') }}" class="text-medical fw-semibold small text-decoration-none">View Cardiologists <i class="bi bi-arrow-right"></i></a>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4">
+        <div class="service-card card border-0 rounded-4 p-4 h-100">
+          <div class="icon-circle bg-sky-soft text-medical mb-3">
+            <i class="bi bi-lungs-fill fs-4"></i>
+          </div>
+          <h5 class="fw-bold text-navy">Pulmonology & Respiratory</h5>
+          <p class="text-muted small mb-3">Diagnosis and treatment for asthma, bronchitis, chronic cough, and breathing difficulties.</p>
+          <a href="{{ url_for('doctors', specialty='Pulmonology') }}" class="text-medical fw-semibold small text-decoration-none">View Pulmonologists <i class="bi bi-arrow-right"></i></a>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4">
+        <div class="service-card card border-0 rounded-4 p-4 h-100">
+          <div class="icon-circle bg-mint-soft text-navy mb-3">
+            <i class="bi bi-capsule-pill fs-4"></i>
+          </div>
+          <h5 class="fw-bold text-navy">Gastroenterology</h5>
+          <p class="text-muted small mb-3">Complete digestive care for stomach pain, acid reflux, gastritis, and nutritional health.</p>
+          <a href="{{ url_for('doctors', specialty='Gastroenterology') }}" class="text-medical fw-semibold small text-decoration-none">View Specialists <i class="bi bi-arrow-right"></i></a>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4">
+        <div class="service-card card border-0 rounded-4 p-4 h-100">
+          <div class="icon-circle bg-sky-soft text-medical mb-3">
+            <i class="bi bi-lightning-charge-fill fs-4"></i>
+          </div>
+          <h5 class="fw-bold text-navy">Neurology Clinic</h5>
+          <p class="text-muted small mb-3">Expert neurological evaluations for migraines, severe headaches, dizziness, and nerve care.</p>
+          <a href="{{ url_for('doctors', specialty='Neurology') }}" class="text-medical fw-semibold small text-decoration-none">View Neurologists <i class="bi bi-arrow-right"></i></a>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4">
+        <div class="service-card card border-0 rounded-4 p-4 h-100">
+          <div class="icon-circle bg-mint-soft text-navy mb-3">
+            <i class="bi bi-clipboard2-check-fill fs-4"></i>
+          </div>
+          <h5 class="fw-bold text-navy">General & Family Medicine</h5>
+          <p class="text-muted small mb-3">Primary care for viral fever, body aches, preventive checkups, and family wellness plans.</p>
+          <a href="{{ url_for('doctors', specialty='General Medicine') }}" class="text-medical fw-semibold small text-decoration-none">View Physicians <i class="bi bi-arrow-right"></i></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Featured Doctors Section -->
+<section class="py-5 section-soft-blue">
+  <div class="container py-lg-3">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-3">
+      <div>
+        <span class="section-eyebrow">Our Specialists</span>
+        <h2 class="fw-bold text-navy mb-0">Featured Doctors</h2>
+      </div>
+      <a href="{{ url_for('doctors') }}" class="btn btn-outline-medical rounded-pill px-4">
+        Browse All Doctors <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+    </div>
+
+    <div class="row g-4">
+      {% for doc in doctors[:3] %}
+      <div class="col-md-6 col-lg-4">
+        <div class="doctor-card card border-0 rounded-4 overflow-hidden h-100 shadow-soft">
+          <div class="doctor-photo-box">
+            <img src="{{ url_for('static', filename='images/' + doc['image_filename']) }}"
+                 alt="{{ doc['name'] }}" class="img-fluid doctor-img">
+            <span class="badge bg-white text-navy shadow-sm rating-pill">
+              <i class="bi bi-star-fill text-warning me-1"></i>{{ "%.1f"|format(doc['rating']) }}
+            </span>
+          </div>
+          <div class="card-body p-4 d-flex flex-column">
+            <span class="badge bg-sky-soft text-medical align-self-start rounded-pill px-3 py-1 mb-2">{{ doc['specialty'] }}</span>
+            <h5 class="fw-bold text-navy mb-1">{{ doc['name'] }}</h5>
+            <p class="text-muted small mb-3">{{ doc['qualification'] }}</p>
+            <div class="d-flex justify-content-between small text-muted border-top border-bottom py-2 mb-3">
+              <span><i class="bi bi-briefcase me-1 text-medical"></i>{{ doc['experience_years'] }} Yrs Exp</span>
+              <span><i class="bi bi-cash-coin me-1 text-medical"></i>${{ doc['consultation_fee'] }} Fee</span>
+            </div>
+            <p class="small text-muted mb-3"><i class="bi bi-calendar-week me-1 text-medical"></i>{{ doc['available_days'] }}</p>
+            <a href="{{ url_for('appointment', doctor_id=doc['id'], department=doc['department']) }}"
+               class="btn btn-medical rounded-pill w-100 mt-auto">
+              Book Appointment
+            </a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Why Choose Us Section -->
+<section class="py-5 bg-white">
+  <div class="container py-lg-3">
+    <div class="text-center max-w-650 mx-auto mb-5">
+      <span class="section-eyebrow">Why Choose CarePulse</span>
+      <h2 class="fw-bold text-navy">Designed Around Patient Comfort & Safety</h2>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3">
+        <div class="why-card p-4 rounded-4 h-100">
+          <div class="icon-circle bg-sky-soft text-medical mb-3">
+            <i class="bi bi-lightning-fill fs-4"></i>
+          </div>
+          <h6 class="fw-bold text-navy">Fast Digital Triage</h6>
+          <p class="small text-muted mb-0">Quickly analyze symptoms and understand which specialist fits your concern best.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="why-card p-4 rounded-4 h-100">
+          <div class="icon-circle bg-mint-soft text-navy mb-3">
+            <i class="bi bi-lock-fill fs-4"></i>
+          </div>
+          <h6 class="fw-bold text-navy">Protected Slot Locking</h6>
+          <p class="small text-muted mb-0">Database-backed booking guarantees no duplicate appointments for any doctor or time slot.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="why-card p-4 rounded-4 h-100">
+          <div class="icon-circle bg-sky-soft text-medical mb-3">
+            <i class="bi bi-file-earmark-medical-fill fs-4"></i>
+          </div>
+          <h6 class="fw-bold text-navy">Unified Patient History</h6>
+          <p class="small text-muted mb-0">Review past symptom predictions and manage appointment statuses inside your dashboard.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="why-card p-4 rounded-4 h-100">
+          <div class="icon-circle bg-mint-soft text-navy mb-3">
+            <i class="bi bi-heart-fill fs-4"></i>
+          </div>
+          <h6 class="fw-bold text-navy">Transparent Fees</h6>
+          <p class="small text-muted mb-0">Clear consultation fees and doctor availability displayed upfront before booking.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Patient Testimonials Section -->
+<section class="py-5 section-light-grey">
+  <div class="container py-lg-3">
+    <div class="text-center max-w-650 mx-auto mb-5">
+      <span class="section-eyebrow">Patient Stories</span>
+      <h2 class="fw-bold text-navy">What Our Patients Say</h2>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="card border-0 rounded-4 p-4 shadow-soft h-100 bg-white">
+          <div class="text-warning mb-2">
+            <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+          </div>
+          <p class="text-muted small mb-4">
+            "The symptom checker suggested Pulmonology when my cough wouldn't go away, and I booked Dr. Marcus Chen in less than two minutes. Very smooth experience!"
+          </p>
+          <div class="d-flex align-items-center gap-3 mt-auto">
+            <div class="avatar-badge bg-sky-soft text-medical fw-bold">AM</div>
+            <div>
+              <h6 class="mb-0 fw-bold text-navy small">Ananya Mehta</h6>
+              <small class="text-muted">Pulmonology Patient</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="card border-0 rounded-4 p-4 shadow-soft h-100 bg-white">
+          <div class="text-warning mb-2">
+            <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+          </div>
+          <p class="text-muted small mb-4">
+            "I loved seeing live available time slots and receiving my Appointment ID immediately. The patient dashboard keeps all my visits neatly organized."
+          </p>
+          <div class="d-flex align-items-center gap-3 mt-auto">
+            <div class="avatar-badge bg-mint-soft text-navy fw-bold">DR</div>
+            <div>
+              <h6 class="mb-0 fw-bold text-navy small">Daniel Rivera</h6>
+              <small class="text-muted">Cardiology Checkup</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="card border-0 rounded-4 p-4 shadow-soft h-100 bg-white">
+          <div class="text-warning mb-2">
+            <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-half"></i>
+          </div>
+          <p class="text-muted small mb-4">
+            "Bright, calm interface and genuinely helpful doctors. Dr. Priya Patel reviewed my history right away and guided my recovery clearly."
+          </p>
+          <div class="d-flex align-items-center gap-3 mt-auto">
+            <div class="avatar-badge bg-sky-soft text-medical fw-bold">EW</div>
+            <div>
+              <h6 class="mb-0 fw-bold text-navy small">Emily Watson</h6>
+              <small class="text-muted">General Medicine Patient</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Contact Section -->
+<section id="contact" class="py-5 bg-white">
+  <div class="container py-lg-3">
+    <div class="row g-5 align-items-stretch">
+      <div class="col-lg-5">
+        <div class="card border-0 rounded-4 p-4 p-md-5 h-100 section-soft-blue">
+          <span class="section-eyebrow">Get In Touch</span>
+          <h3 class="fw-bold text-navy mb-3">Contact CarePulse Hospital</h3>
+          <p class="text-muted small mb-4">
+            Have questions about appointments, departments, or diagnostic schedules? Send us a message and our front desk will get back to you.
+          </p>
+          <div class="d-flex align-items-start gap-3 mb-3">
+            <div class="icon-circle-sm bg-white text-medical shadow-sm"><i class="bi bi-geo-alt-fill"></i></div>
+            <div>
+              <h6 class="fw-bold text-navy mb-0 small">Hospital Address</h6>
+              <small class="text-muted d-block lh-base">Jagadevi Road, Bargur,<br>Krishnagiri District, Tamil Nadu &ndash; 635104, India.</small>
+            </div>
+          </div>
+          <div class="d-flex align-items-start gap-3 mb-3">
+            <div class="icon-circle-sm bg-white text-medical shadow-sm"><i class="bi bi-telephone-fill"></i></div>
+            <div>
+              <h6 class="fw-bold text-navy mb-0 small">24/7 Helpline</h6>
+              <small class="text-muted">+1 (800) 555-CARE</small>
+            </div>
+          </div>
+          <div class="d-flex align-items-start gap-3">
+            <div class="icon-circle-sm bg-white text-medical shadow-sm"><i class="bi bi-envelope-fill"></i></div>
+            <div>
+              <h6 class="fw-bold text-navy mb-0 small">Email Support</h6>
+              <small class="text-muted">care@carepulsehospital.com</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-7">
+        <div class="card border-0 rounded-4 p-4 p-md-5 shadow-soft h-100 bg-white">
+          <h4 class="fw-bold text-navy mb-4">Send Us a Message</h4>
+          <form action="{{ url_for('contact') }}" method="POST" class="needs-validation" novalidate>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label fw-semibold small text-navy">Full Name *</label>
+                <input type="text" name="name" class="form-control form-control-medical" placeholder="e.g. Alex Morgan" required minlength="2">
+                <div class="invalid-feedback">Please enter your name.</div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold small text-navy">Email Address *</label>
+                <input type="email" name="email" class="form-control form-control-medical" placeholder="alex@example.com" required>
+                <div class="invalid-feedback">Please enter a valid email address.</div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold small text-navy">Phone Number</label>
+                <input type="tel" name="phone" class="form-control form-control-medical" placeholder="Optional phone number">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold small text-navy">Subject *</label>
+                <input type="text" name="subject" class="form-control form-control-medical" placeholder="Appointment or inquiry" required minlength="3">
+                <div class="invalid-feedback">Please enter a subject.</div>
+              </div>
+              <div class="col-12">
+                <label class="form-label fw-semibold small text-navy">Message *</label>
+                <textarea name="message" rows="4" class="form-control form-control-medical" placeholder="How can our hospital team assist you?" required minlength="10"></textarea>
+                <div class="invalid-feedback">Please write at least 10 characters.</div>
+              </div>
+              <div class="col-12">
+                <button type="submit" class="btn btn-medical rounded-pill px-4 py-2">
+                  <i class="bi bi-send-fill me-2"></i>Send Message
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

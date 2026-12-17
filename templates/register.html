@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Registration — CarePulse Hospital{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container py-lg-2">
+    <div class="row justify-content-center">
+      <div class="col-md-9 col-lg-7">
+        <div class="card border-0 rounded-4 shadow-soft p-4 p-md-5 bg-white">
+          <div class="text-center mb-4">
+            <div class="icon-circle bg-mint-soft text-navy mx-auto mb-3">
+              <i class="bi bi-person-plus-fill fs-3"></i>
+            </div>
+            <h3 class="fw-bold text-navy mb-1">Create Patient Account</h3>
+            <p class="small text-muted mb-0">Register once to manage appointments and view symptom check history</p>
+          </div>
+
+          <form action="{{ url_for('register') }}" method="POST" class="needs-validation" novalidate>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label fw-semibold small text-navy">Full Name *</label>
+                <input type="text" name="full_name" value="{{ form_data.full_name }}"
+                       class="form-control form-control-medical" placeholder="e.g. Sarah Johnson" required minlength="2">
+                <div class="invalid-feedback">Please enter your full name.</div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-semibold small text-navy">Email Address *</label>
+                <input type="email" name="email" value="{{ form_data.email }}"
+                       class="form-control form-control-medical" placeholder="you@example.com" required>
+                <div class="invalid-feedback">Please enter a valid email.</div>
+              </div>
+
+              <div class="col-md-5">
+                <label class="form-label fw-semibold small text-navy">Phone Number *</label>
+                <input type="tel" name="phone" value="{{ form_data.phone }}"
+                       class="form-control form-control-medical" placeholder="e.g. 5550192834" required>
+                <div class="invalid-feedback">Valid phone number required.</div>
+              </div>
+
+              <div class="col-md-3">
+                <label class="form-label fw-semibold small text-navy">Age *</label>
+                <input type="number" name="age" value="{{ form_data.age }}" min="1" max="120"
+                       class="form-control form-control-medical" placeholder="Age" required>
+                <div class="invalid-feedback">Enter age (1-120).</div>
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label fw-semibold small text-navy">Gender *</label>
+                <select name="gender" class="form-select form-control-medical" required>
+                  <option value="">Select</option>
+                  <option value="Male" {% if form_data.gender == 'Male' %}selected{% endif %}>Male</option>
+                  <option value="Female" {% if form_data.gender == 'Female' %}selected{% endif %}>Female</option>
+                  <option value="Other" {% if form_data.gender == 'Other' %}selected{% endif %}>Other</option>
+                </select>
+                <div class="invalid-feedback">Select gender.</div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-semibold small text-navy">Password * (min 6 chars)</label>
+                <input type="password" name="password" class="form-control form-control-medical"
+                       placeholder="Create password" required minlength="6">
+                <div class="invalid-feedback">Password must be at least 6 characters.</div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-semibold small text-navy">Confirm Password *</label>
+                <input type="password" name="confirm_password" class="form-control form-control-medical"
+                       placeholder="Re-enter password" required minlength="6">
+                <div class="invalid-feedback">Please confirm your password.</div>
+              </div>
+
+              <div class="col-12 pt-2">
+                <button type="submit" class="btn btn-medical btn-lg rounded-pill w-100">
+                  <i class="bi bi-check-circle me-2"></i>Register Account
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <p class="text-center small text-muted mt-4 mb-0">
+            Already registered?
+            <a href="{{ url_for('login') }}" class="text-medical fw-semibold text-decoration-none">Login Here</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

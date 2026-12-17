@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}CarePulse Hospital — AI-Based Disease Prediction & Doctor Appointment Booking System{% endblock %}</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap 5.3 CSS & Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+  <!-- Custom Hospital Stylesheet -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+  <!-- Top Info Strip (Light Sky Blue) -->
+  <div class="top-info-bar py-2 d-none d-md-block">
+    <div class="container d-flex justify-content-between align-items-center small">
+      <div class="d-flex align-items-center gap-4">
+        <span><i class="bi bi-telephone-fill text-medical me-1"></i> Emergency Helpline: <strong>+1 (800) 555-CARE</strong></span>
+        <span><i class="bi bi-clock-fill text-medical me-1"></i> Mon – Sat: 8:00 AM – 8:00 PM</span>
+      </div>
+      <div class="d-flex align-items-center gap-3">
+        <span><i class="bi bi-envelope-fill text-medical me-1"></i> care@carepulsehospital.com</span>
+        <span class="badge rounded-pill bg-mint-soft text-navy fw-semibold px-3 py-1">
+          <i class="bi bi-shield-check me-1"></i>24/7 Smart Triage Online
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Sticky Navigation Bar -->
+  <nav class="navbar navbar-expand-lg navbar-light bg-white sticky-top shadow-soft py-2">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('index') }}">
+        <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="CarePulse Logo" width="42" height="42">
+        <div class="lh-1">
+          <span class="brand-title d-block">CarePulse</span>
+          <small class="brand-subtitle">Smart Medical Center</small>
+        </div>
+      </a>
+
+      <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar"
+        aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="mainNavbar">
+        <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-1">
+          <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'index' %}active{% endif %}" href="{{ url_for('index') }}">Home</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('index') }}#about">About</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('index') }}#services">Services</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'doctors' %}active{% endif %}" href="{{ url_for('doctors') }}">Doctors</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'predict' %}active{% endif %}" href="{{ url_for('predict') }}">Disease Prediction</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'appointment' %}active{% endif %}" href="{{ url_for('appointment') }}">Appointment</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('index') }}#contact">Contact</a>
+          </li>
+        </ul>
+
+        <div class="d-flex align-items-center gap-2 mt-2 mt-lg-0">
+          {% if current_user %}
+            <a href="{{ url_for('dashboard') }}" class="btn btn-soft-primary btn-sm rounded-pill px-3 fw-semibold">
+              <i class="bi bi-person-circle me-1"></i>{{ current_user['full_name'].split()[0] }}'s Dashboard
+            </a>
+            <a href="{{ url_for('logout') }}" class="btn btn-outline-medical btn-sm rounded-pill px-3">
+              <i class="bi bi-box-arrow-right me-1"></i>Logout
+            </a>
+          {% else %}
+            <a href="{{ url_for('login') }}" class="btn btn-outline-medical btn-sm rounded-pill px-3">Login</a>
+            <a href="{{ url_for('register') }}" class="btn btn-medical btn-sm rounded-pill px-3">Register</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Flash Notification Container -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="container mt-3 flash-container">
+        {% for category, message in messages %}
+          {% set icon = 'bi-check-circle-fill' if category == 'success' else ('bi-exclamation-triangle-fill' if category in ['danger', 'warning'] else 'bi-info-circle-fill') %}
+          <div class="alert alert-{{ category }} alert-dismissible fade show rounded-4 shadow-sm border-0 d-flex align-items-center" role="alert">
+            <i class="bi {{ icon }} fs-5 me-2"></i>
+            <div>{{ message }}</div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <!-- Main Page Content -->
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Light-Themed Hospital Footer -->
+  <footer class="hospital-footer pt-5 pb-4 mt-5">
+    <div class="container">
+      <div class="row g-4 pb-4 border-bottom border-primary-subtle">
+        <div class="col-lg-4 col-md-6">
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="CarePulse Logo" width="40" height="40">
+            <div>
+              <h5 class="mb-0 fw-bold text-navy">CarePulse Hospital</h5>
+              <small class="text-muted">AI-Based Disease Prediction & Appointments</small>
+            </div>
+          </div>
+          <p class="text-muted small mb-3">
+            Delivering compassionate clinical expertise supported by smart symptom triage and effortless online appointment scheduling.
+          </p>
+          <div class="d-flex gap-2">
+            <a href="https://www.facebook.com" target="_blank" rel="noopener noreferrer" class="social-icon" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
+            <a href="https://x.com" target="_blank" rel="noopener noreferrer" class="social-icon" aria-label="Twitter"><i class="bi bi-twitter-x"></i></a>
+            <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer" class="social-icon" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+            <a href="https://www.linkedin.com" target="_blank" rel="noopener noreferrer" class="social-icon" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
+          </div>
+        </div>
+
+        <div class="col-lg-2 col-md-6">
+          <h6 class="fw-bold text-navy mb-3">Quick Links</h6>
+          <ul class="list-unstyled footer-links small">
+            <li><a href="{{ url_for('index') }}">Home</a></li>
+            <li><a href="{{ url_for('index') }}#about">About Us</a></li>
+            <li><a href="{{ url_for('index') }}#services">Medical Services</a></li>
+            <li><a href="{{ url_for('doctors') }}">Our Doctors</a></li>
+            <li><a href="{{ url_for('predict') }}">Disease Prediction</a></li>
+          </ul>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+          <h6 class="fw-bold text-navy mb-3">Patient Care</h6>
+          <ul class="list-unstyled footer-links small">
+            <li><a href="{{ url_for('appointment') }}">Book Appointment</a></li>
+            <li><a href="{{ url_for('dashboard') }}">Patient Dashboard</a></li>
+            <li><a href="{{ url_for('register') }}">Create Patient Account</a></li>
+            <li><a href="{{ url_for('index') }}#contact">Contact & Support</a></li>
+          </ul>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+          <h6 class="fw-bold text-navy mb-3">Hospital Contact</h6>
+          <ul class="list-unstyled small text-muted mb-0">
+            <li class="mb-2 d-flex align-items-start gap-2">
+              <i class="bi bi-geo-alt-fill text-medical flex-shrink-0 mt-1"></i>
+              <span>Jagadevi Road, Bargur,<br>Krishnagiri District, Tamil Nadu &ndash; 635104, India.</span>
+            </li>
+            <li class="mb-2"><i class="bi bi-telephone-fill text-medical me-2"></i>+1 (800) 555-CARE</li>
+            <li class="mb-2"><i class="bi bi-envelope-fill text-medical me-2"></i>care@carepulsehospital.com</li>
+            <li><i class="bi bi-clock-fill text-medical me-2"></i>Emergency Open 24/7</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-center pt-3 small text-muted">
+        <p class="mb-1 mb-md-0">&copy; {{ current_year }} CarePulse Hospital — AI-Based Disease Prediction & Doctor Appointment Booking System.</p>
+        <p class="mb-0">Educational Healthcare Application &bull; Built with Flask &amp; Bootstrap 5</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Bootstrap 5 Bundle JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Custom Hospital JS -->
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

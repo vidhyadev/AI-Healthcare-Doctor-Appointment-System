@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Login — CarePulse Hospital{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container py-lg-3">
+    <div class="row justify-content-center">
+      <div class="col-md-7 col-lg-5">
+        <div class="card border-0 rounded-4 shadow-soft p-4 p-md-5 bg-white">
+          <div class="text-center mb-4">
+            <div class="icon-circle bg-sky-soft text-medical mx-auto mb-3">
+              <i class="bi bi-person-lock fs-3"></i>
+            </div>
+            <h3 class="fw-bold text-navy mb-1">Patient Login</h3>
+            <p class="small text-muted mb-0">Access your appointments and disease prediction history</p>
+          </div>
+
+          <form action="{{ url_for('login') }}" method="POST" class="needs-validation" novalidate>
+            <div class="mb-3">
+              <label class="form-label fw-semibold small text-navy">Email Address *</label>
+              <input type="email" name="email" id="loginEmail" value="{{ email_input }}"
+                     class="form-control form-control-medical" placeholder="patient@carepulse.com" required>
+              <div class="invalid-feedback">Please enter your email address.</div>
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label fw-semibold small text-navy">Password *</label>
+              <div class="input-group">
+                <input type="password" name="password" id="loginPassword"
+                       class="form-control form-control-medical" placeholder="Enter your password" required>
+                <button class="btn btn-outline-secondary border-0 bg-light" type="button" id="toggleLoginPwd" aria-label="Toggle password visibility">
+                  <i class="bi bi-eye"></i>
+                </button>
+                <div class="invalid-feedback">Please enter your password.</div>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-medical btn-lg rounded-pill w-100 mb-3">
+              <i class="bi bi-box-arrow-in-right me-2"></i>Login to Dashboard
+            </button>
+          </form>
+
+          <!-- Demo Patient Quick Info -->
+          <div class="bg-sky-soft rounded-4 p-3 small mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <strong class="text-navy"><i class="bi bi-info-circle text-medical me-1"></i>Demo Patient Account</strong>
+              <button type="button" id="fillDemoLogin" class="btn btn-sm btn-light rounded-pill px-2 py-0 text-medical fw-semibold">
+                Auto-Fill
+              </button>
+            </div>
+            <div class="text-muted">Email: <code>patient@carepulse.com</code></div>
+            <div class="text-muted">Password: <code>Patient@123</code></div>
+          </div>
+
+          <p class="text-center small text-muted mb-0">
+            New to CarePulse Hospital?
+            <a href="{{ url_for('register') }}" class="text-medical fw-semibold text-decoration-none">Create Patient Account</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

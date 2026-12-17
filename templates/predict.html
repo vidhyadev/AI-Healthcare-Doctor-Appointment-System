@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+
+{% block title %}AI Disease Prediction — CarePulse Hospital{% endblock %}
+
+{% block content %}
+<section class="page-header py-5">
+  <div class="container">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-8">
+        <span class="section-eyebrow">Smart Symptom Assessment</span>
+        <h1 class="fw-bold text-navy mb-2">AI-Based Disease Prediction</h1>
+        <p class="text-muted mb-0">
+          Select your current symptoms to receive an educational symptom-matching analysis, general precautions, and a recommended medical specialty.
+        </p>
+      </div>
+      <div class="col-lg-4 text-lg-end">
+        <span class="badge rounded-pill bg-mint-soft text-navy px-3 py-2 fw-semibold">
+          <i class="bi bi-info-circle me-1"></i>Educational Demonstration Engine
+        </span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <!-- Prominent Medical Disclaimer Banner -->
+    <div class="alert alert-info border-0 rounded-4 shadow-sm p-4 mb-4 disclaimer-banner">
+      <div class="d-flex align-items-start gap-3">
+        <i class="bi bi-shield-exclamation fs-3 text-medical"></i>
+        <div>
+          <h6 class="fw-bold text-navy mb-1">Important Medical Disclaimer</h6>
+          <p class="small text-navy mb-0">
+            This prediction module uses a <strong>demonstration rule-based symptom matching engine</strong> for educational purposes and is <strong>not a clinically validated AI model or a confirmed medical diagnosis</strong>. Always consult a qualified physician for medical advice. If you experience severe chest pain, breathing trouble, or sudden emergencies, seek immediate emergency care.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4 align-items-start">
+      <!-- Symptom Input Form -->
+      <div class="col-lg-7">
+        <div class="card border-0 rounded-4 shadow-soft p-4 p-md-5 bg-white">
+          <h4 class="fw-bold text-navy mb-4">
+            <i class="bi bi-clipboard2-pulse text-medical me-2"></i>Patient &amp; Symptom Details
+          </h4>
+
+          <form action="{{ url_for('predict') }}" method="POST" id="predictForm" class="needs-validation" novalidate>
+            <div class="row g-3 mb-4">
+              <div class="col-md-5">
+                <label class="form-label fw-semibold small text-navy">Patient Name *</label>
+                <input type="text" name="patient_name" value="{{ form_data.patient_name }}"
+                       class="form-control form-control-medical" placeholder="Enter full name" required minlength="2">
+                <div class="invalid-feedback">Please enter the patient's name.</div>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label fw-semibold small text-navy">Age *</label>
+                <input type="number" name="age" value="{{ form_data.age }}" min="1" max="120"
+                       class="form-control form-control-medical" placeholder="e.g. 28" required>
+                <div class="invalid-feedback">Enter age (1-120).</div>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label fw-semibold small text-navy">Gender *</label>
+                <select name="gender" class="form-select form-control-medical" required>
+                  <option value="">Select Gender</option>
+                  <option value="Male" {% if form_data.gender == 'Male' %}selected{% endif %}>Male</option>
+                  <option value="Female" {% if form_data.gender == 'Female' %}selected{% endif %}>Female</option>
+                  <option value="Other" {% if form_data.gender == 'Other' %}selected{% endif %}>Other</option>
+                </select>
+                <div class="invalid-feedback">Please select gender.</div>
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <label class="form-label fw-semibold text-navy mb-0">Select Your Symptoms *</label>
+                <span class="small text-muted" id="selectedCountLabel">0 selected</span>
+              </div>
+              <p class="small text-muted mb-3">Check all symptoms you are currently experiencing:</p>
+
+              <div class="row g-3">
+                {% for sym in symptoms %}
+                <div class="col-sm-6 col-md-4">
+                  <input type="checkbox" class="btn-check symptom-checkbox" name="symptoms"
+                         id="sym_{{ sym.key }}" value="{{ sym.key }}"
+                         {% if sym.key in form_data.selected_symptoms %}checked{% endif %}>
+                  <label class="symptom-tile w-100 h-100 p-3 rounded-4 d-flex align-items-center gap-2" for="sym_{{ sym.key }}">
+                    <span class="symptom-icon"><i class="bi {{ sym.icon }}"></i></span>
+                    <span class="fw-semibold small text-navy">{{ sym.label }}</span>
+                  </label>
+                </div>
+                {% endfor %}
+              </div>
+              <div id="symptomError" class="text-danger small mt-2 d-none">
+                <i class="bi bi-exclamation-circle me-1"></i>Please select at least one symptom before predicting.
+              </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-3">
+              <button type="submit" class="btn btn-medical btn-lg rounded-pill px-4">
+                <i class="bi bi-cpu me-2"></i>Predict Disease
+              </button>
+              <button type="button" id="clearSymptomsBtn" class="btn btn-outline-medical btn-lg rounded-pill px-4">
+                Clear Selection
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Prediction Result Panel -->
+      <div class="col-lg-5">
+        {% if result %}
+          <div class="card border-0 rounded-4 shadow-soft overflow-hidden bg-white result-card">
+            <div class="p-4 section-soft-blue border-bottom">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge rounded-pill bg-medical text-white px-3 py-1">Prediction Result</span>
+                <span class="badge rounded-pill bg-mint-soft text-navy px-3 py-1">{{ result.urgency }}</span>
+              </div>
+              <h4 class="fw-bold text-navy mb-1">{{ result.disease }}</h4>
+              <p class="small text-muted mb-0">
+                Patient: <strong>{{ result.patient_name }}</strong> ({{ result.age }} yrs, {{ result.gender }})
+              </p>
+            </div>
+
+            <div class="card-body p-4">
+              <!-- Demo Match Indicator -->
+              <div class="mb-4">
+                <div class="d-flex justify-content-between small mb-1">
+                  <span class="fw-semibold text-navy">Demo Rule-Based Match Score</span>
+                  <strong class="text-medical">{{ result.match_score }}%</strong>
+                </div>
+                <div class="progress rounded-pill" style="height: 10px; background-color: #EAF4FF;">
+                  <div class="progress-bar rounded-pill" role="progressbar"
+                       style="width: {{ result.match_score }}%; background-color: #3986C8;"
+                       aria-valuenow="{{ result.match_score }}" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+              </div>
+
+              <!-- Selected Symptoms -->
+              <div class="mb-3">
+                <h6 class="fw-bold text-navy small mb-2">Analyzed Symptoms</h6>
+                <div class="d-flex flex-wrap gap-2">
+                  {% for s in result.symptom_labels %}
+                    <span class="badge rounded-pill bg-sky-soft text-navy px-3 py-1">{{ s }}</span>
+                  {% endfor %}
+                </div>
+              </div>
+
+              <!-- Description -->
+              <div class="mb-3">
+                <h6 class="fw-bold text-navy small mb-1">Condition Overview</h6>
+                <p class="small text-muted mb-0">{{ result.description }}</p>
+              </div>
+
+              <!-- Precautions -->
+              <div class="mb-4">
+                <h6 class="fw-bold text-navy small mb-2">Recommended Precautions</h6>
+                <ul class="list-unstyled small text-muted mb-0">
+                  {% for item in result.precautions %}
+                    <li class="mb-2 d-flex align-items-start gap-2">
+                      <i class="bi bi-check-circle-fill text-success mt-1"></i>
+                      <span>{{ item }}</span>
+                    </li>
+                  {% endfor %}
+                </ul>
+              </div>
+
+              <!-- Recommended Doctor Specialty -->
+              <div class="bg-light-grey rounded-4 p-3 mb-4 d-flex align-items-center justify-content-between">
+                <div>
+                  <small class="text-muted d-block">Recommended Doctor Specialty</small>
+                  <strong class="text-navy fs-6">{{ result.recommended_specialty }}</strong>
+                </div>
+                <span class="icon-circle-sm bg-sky-soft text-medical">
+                  <i class="bi bi-person-badge"></i>
+                </span>
+              </div>
+
+              <!-- Medical Disclaimer inside result -->
+              <div class="alert alert-warning border-0 rounded-3 small mb-4">
+                <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                <strong>Not a Confirmed Diagnosis:</strong> This result is an educational demonstration generated from sample symptom rules. Please book a doctor for clinical evaluation.
+              </div>
+
+              <a href="{{ url_for('appointment', specialty=result.recommended_specialty, name=result.patient_name, age=result.age, gender=result.gender, problem=result.disease) }}"
+                 class="btn btn-medical btn-lg rounded-pill w-100 shadow-sm">
+                <i class="bi bi-calendar2-check me-2"></i>Book Appointment ({{ result.recommended_specialty }})
+              </a>
+            </div>
+          </div>
+        {% else %}
+          <div class="card border-0 rounded-4 shadow-soft p-4 p-md-5 text-center bg-white">
+            <div class="icon-circle bg-sky-soft text-medical mx-auto mb-3" style="width: 72px; height: 72px;">
+              <i class="bi bi-heart-pulse fs-2"></i>
+            </div>
+            <h5 class="fw-bold text-navy mb-2">Ready for Symptom Assessment</h5>
+            <p class="small text-muted mb-4">
+              Fill in the patient details, tick one or more symptoms on the left, and click <strong>Predict Disease</strong> to view possible conditions, precautions, and the right specialist to consult.
+            </p>
+            <div class="bg-light-grey rounded-4 p-3 text-start small text-muted">
+              <strong class="text-navy d-block mb-1"><i class="bi bi-lightbulb text-medical me-1"></i>How This Demo Works:</strong>
+              Our Flask engine scores your checked symptoms against weighted medical rule patterns, saves the record to SQLite, and pre-fills your specialist appointment if you choose to book.
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
